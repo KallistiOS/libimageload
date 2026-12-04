@@ -2,7 +2,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <jpeg/jpeglib.h>
+
+/* Allow both old kos-ports location and standard */
+#if __has_include("jpeg/jpeglib.h")
+    #include <jpeg/jpeglib.h>
+#else
+    #include <jpeglib.h>
+#endif
 
 static struct jpeg_decompress_struct cinfo;
 static struct jpeg_error_mgr jerr;
