@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <kos.h>
 
 #define LOAD565(r, g, b) (((r>>3)<<11) | ((g>>2)<<5) | ((b>>3)))
 #define LOAD1555(r, g, b, a) (((a>>7)<<15)|((r>>3)<<10)|((g>>3)<<5)|((b>>3)))
@@ -32,6 +33,9 @@ img_copy_texture(uint16_t *dest, uint8_t *source, uint32_t channels, uint32_t st
   uint8_t *pRow;
   uint8_t r,g,b;
 
+  if (info->dither == IMG_DITHER_JITTER)
+      dbglog(DBG_WARNING, "img_copy_texture: IMG_DITHER_JITTER option no longer supported. \n");
+
   for(i = 0; i < h; i++)
   {
     pRow = &source[i*stride];
@@ -44,84 +48,40 @@ img_copy_texture(uint16_t *dest, uint8_t *source, uint32_t channels, uint32_t st
         case IMG_ALPHA_NONE:
           for(j = 0; j < w; j++)
           {
-            if (info->dither == IMG_DITHER_JITTER)
-            {
-              r = jitter(pRow[j*3],0,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              g = jitter(pRow[j*3+1],1,2,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              b = jitter(pRow[j*3+2],2,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-            }
-            else
-            {
-              r = pRow[j*3];
-              g = pRow[j*3+1];
-              b = pRow[j*3+2];
-            }
+            r = pRow[j*3];
+            g = pRow[j*3+1];
+            b = pRow[j*3+2];
+
             destRow[j] = LOAD565(r,g,b);
           }
           break;
         case IMG_ALPHA_MASK:
           for(j = 0; j < w; j++)
           {
-            if (info->dither == IMG_DITHER_JITTER)
-            {
-              r = jitter(pRow[j*3],0,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              g = jitter(pRow[j*3+1],1,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              b = jitter(pRow[j*3+2],2,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-            }
-            else
-            {
-              r = pRow[j*3];
-              g = pRow[j*3+1];
-              b = pRow[j*3+2];
-            }
+            r = pRow[j*3];
+            g = pRow[j*3+1];
+            b = pRow[j*3+2];
+
             destRow[j] = LOAD1555(r,g,b,255);
           }
           break;
         case IMG_ALPHA_FULL:
           for(j = 0; j < w; j++)
           {
-            if (info->dither == IMG_DITHER_JITTER)
-            {
-              r = jitter(pRow[j*3],0,4,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              g = jitter(pRow[j*3+1],1,4,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              b = jitter(pRow[j*3+2],2,4,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-            }
-            else
-            {
-              r = pRow[j*3];
-              g = pRow[j*3+1];
-              b = pRow[j*3+2];
-            }
+            r = pRow[j*3];
+            g = pRow[j*3+1];
+            b = pRow[j*3+2];
+
             destRow[j] = LOAD4444(r,g,b,255);
           }
           break;
         case IMG_ALPHA_KEYED:
           for(j = 0; j < w; j++)
           {
-            if (info->dither == IMG_DITHER_JITTER)
-            {
-              r = jitter(pRow[j*3],0,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              g = jitter(pRow[j*3+1],1,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              b = jitter(pRow[j*3+2],2,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-            }
-            else
-            {
-              r = pRow[j*3];
-              g = pRow[j*3+1];
-              b = pRow[j*3+2];
-            }
+            r = pRow[j*3];
+            g = pRow[j*3+1];
+            b = pRow[j*3+2];
+
             if (info->key == LOAD8888(pRow[j*3],pRow[j*3+1],pRow[j*3+2],0))
               destRow[j] = LOAD1555(r,g,b,0);
             else
@@ -136,84 +96,39 @@ img_copy_texture(uint16_t *dest, uint8_t *source, uint32_t channels, uint32_t st
         case IMG_ALPHA_NONE:
           for(j = 0; j < h; j++)
           {
-            if (info->dither == IMG_DITHER_JITTER)
-            {
-              r = jitter(pRow[j*4],0,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              g = jitter(pRow[j*4+1],1,2,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              b = jitter(pRow[j*4+2],2,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-            }
-            else
-            {
-              r = pRow[j*4];
-              g = pRow[j*4+1];
-              b = pRow[j*4+2];
-            }
+            r = pRow[j*4];
+            g = pRow[j*4+1];
+            b = pRow[j*4+2];
             destRow[j] = LOAD565(r, g, b);
           }
           break;
         case IMG_ALPHA_MASK:
           for(j = 0; j < h; j++)
           {
-            if (info->dither == IMG_DITHER_JITTER)
-            {
-              r = jitter(pRow[j*4],0,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              g = jitter(pRow[j*4+1],1,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              b = jitter(pRow[j*4+2],2,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-            }
-            else
-            {
-              r = pRow[j*4];
-              g = pRow[j*4+1];
-              b = pRow[j*4+2];
-            }
+            r = pRow[j*4];
+            g = pRow[j*4+1];
+            b = pRow[j*4+2];
+
             destRow[j] = LOAD1555(r,g,b,pRow[j*4+3]);
           }
           break;
         case IMG_ALPHA_FULL:
           for(j = 0; j < h; j++)
           {
-            if (info->dither == IMG_DITHER_JITTER)
-            {
-              r = jitter(pRow[j*4],0,4,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              g = jitter(pRow[j*4+1],1,4,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              b = jitter(pRow[j*4+2],2,4,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-            }
-            else
-            {
-              r = pRow[j*4];
-              g = pRow[j*4+1];
-              b = pRow[j*4+2];
-            }
+            r = pRow[j*4];
+            g = pRow[j*4+1];
+            b = pRow[j*4+2];
+
             destRow[j] = LOAD4444(r,g,b,pRow[j*4+3]);
           }
           break;
         case IMG_ALPHA_KEYED:
           for(j = 0; j < h; j++)
           {
-            if (info->dither == IMG_DITHER_JITTER)
-            {
-              r = jitter(pRow[j*4],0,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              g = jitter(pRow[j*4+1],1,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-              b = jitter(pRow[j*4+2],2,3,info->noise,
-                         i%info->dither_height,j%info->dither_width);
-            }
-            else
-            {
-              r = pRow[j*4];
-              g = pRow[j*4+1];
-              b = pRow[j*4+2];
-            }
+            r = pRow[j*4];
+            g = pRow[j*4+1];
+            b = pRow[j*4+2];
+
             if (info->key == LOAD8888(pRow[j*4],pRow[j*4+1],pRow[j*4+2],0))
               destRow[j] = LOAD1555(r,g,b,0);
             else

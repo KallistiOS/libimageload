@@ -3,7 +3,6 @@ project(imageload LANGUAGES C)
 
 add_library(imageload STATIC
 	imageload.c
-	jitter.c
 	kos_jpeg_img.c
 	kos_png_img.c
 	readbmp.c
@@ -25,7 +24,6 @@ target_sources(imageload PUBLIC
 	BASE_DIRS include
 	FILES
 	include/imageload.h
-	include/jitterdefs.h
 	include/kosjpeg.h
 	include/kospng.h
 )
